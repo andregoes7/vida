@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard da Vida</title>
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+  <style>
+    :root{
+      --bg:#fff7f3; --card:#ffffff; --muted:#6b6b6b; --accent:#ff7b9c; --baby:#ffdfe6; --glass: rgba(255,255,255,0.6);
+      --radius:14px; --shadow: 0 6px 20px rgba(21,21,21,0.08);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{background:linear-gradient(180deg,var(--bg),#fff);margin:0;color:#222;padding-bottom:60px}
+    header{display:flex;align-items:center;gap:16px;padding:18px 22px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#ffd1e0);display:flex;align-items:center;justify-content:center;font-weight:700;color:#6b0a2a;font-size:24px}
+    h1{margin:0;font-size:18px}
+    .subtitle{color:var(--muted);font-size:13px}
+    nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+    nav button{background:none;border:0;padding:8px 12px;border-radius:10px;font-weight:600;cursor:pointer;font-size:14px}
+    nav button.active{background:var(--card);box-shadow:var(--shadow)}
+    main{padding:20px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:20px}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+    .big-card{padding:20px}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .stat{flex:1;padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fff7);text-align:center;min-width:120px}
+    .muted{color:var(--muted);font-size:13px}
+    .btn{border:0;padding:10px 12px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+    .btn.ghost{background:transparent;color:var(--muted);border:1px solid #eee}
+    .btn.danger{background:#ff4757;color:#fff}
+    .btn.small{padding:6px 10px;font-size:12px}
+    .list{max-height:420px;overflow:auto}
+    .entry{display:flex;justify-content:space-between;padding:10px;border-radius:10px;border:1px dashed #f2f2f2;margin-bottom:8px;cursor:pointer;transition:all 0.2s;align-items:center;flex-wrap:wrap}
+    .entry:hover{background:#fafafa;border-color:#ff7b9c}
+    .entry.expanded{background:#fff7f3;border-color:#ff7b9c;border-style:solid;flex-direction:column;align-items:stretch}
+    .entry-main{display:flex;justify-content:space-between;width:100%;align-items:center}
+    .entry-actions{display:flex;gap:6px;margin-top:8px}
+    .entry-note{margin-top:8px;padding:8px;background:#fff;border-radius:6px;font-size:13px}
+    label{display:block;font-size:13px;margin-bottom:6px;font-weight:600}
+    input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #eee;font-family:inherit;font-size:14px}
+    textarea{resize:vertical;min-height:60px}
+    form .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    footer{max-width:1100px;margin:18px auto;text-align:center;color:var(--muted);font-size:13px;padding:0 20px}
+    
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;padding:20px}
+    .modal.show{display:flex}
+    .modal-content{background:white;border-radius:var(--radius);padding:20px;max-width:400px;width:100%;max-height:90vh;overflow-y:auto}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .modal-close{background:none;border:0;font-size:24px;cursor:pointer;color:var(--muted)}
+    
+    @media(max-width:900px){
+      main{grid-template-columns:1fr;padding:12px}
+      .logo{width:48px;height:48px;font-size:20px}
+      h1{font-size:16px}
+      .subtitle{font-size:12px}
+      nav{width:100%;margin-left:0;justify-content:flex-start;overflow-x:auto;padding-bottom:4px}
+      nav button{white-space:nowrap;font-size:13px;padding:6px 10px}
+      .row{flex-direction:column}
+      .stat{width:100%}
+      form .grid{grid-template-columns:1fr}
+      .brand{flex:1}
+    }
+    
+    @media(max-width:500px){
+      header{padding:12px 16px}
+      main{padding:8px}
+      .big-card{padding:16px}
+      .btn{width:100%;margin-left:0!important;margin-top:8px}
+      .btn.small{width:auto}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">V</div>
+      <div>
+        <h1>Dashboard da <strong>Vida</strong></h1>
+        <div class="subtitle">Monitoramento: Amamentação • Fraldas • Vitaminas</div>
+      </div>
+    </div>
+    <nav aria-label="menu">
+      <button id="tab-dashboard" class="active">Dashboard</button>
+      <button id="tab-history">Histórico</button>
+      <button id="tab-feeding">Amamentação</button>
+      <button id="tab-diapers">Necessidades</button>
+      <button id="tab-vitamins">Vitaminas</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-area"></section>
+    <aside>
+      <div class="card big-card">
+        <h3>Registrar rápido</h3>
+        <div style="margin-top:12px">
+          <button class="btn" onclick="quickFeeding()">+ Mamada</button>
+          <button class="btn" style="margin-left:8px" onclick="quickDiaper()">+ Fralda</button>
+        </div>
+        <hr style="margin:14px 0;border:none;border-top:1px dashed #f0f0f0" />
+        <h4 style="margin:6px 0">Backup & Restaurar</h4>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn ghost" onclick="exportData()">Exportar JSON</button>
+          <button class="btn ghost" onclick="importData()">Importar JSON</button>
+        </div>
+        <p class="muted" style="margin-top:10px;font-size:13px">Dados guardados localmente no aparelho. Faça backup frequente.</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h4>Últimos registros</h4>
+        <div id="recent" class="list" style="margin-top:10px"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>Feito com carinho — personalize para a Vida • Salve sempre o backup.</footer>
+
+  <div id="quick-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Registrar Mamada Rápida</h3>
+        <button class="modal-close" onclick="closeQuickModal()">&times;</button>
+      </div>
+      <form id="form-quick-feeding" onsubmit="handleQuickFeeding(event)">
+        <label>Duração (minutos)</label>
+        <input type="number" name="duration" value="20" min="1" required />
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="submit" class="btn">Salvar</button>
+          <button type="button" class="btn ghost" onclick="closeQuickModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const STORAGE_KEY = 'vida_baby_log_v1';
+    const VITAMINS = ['Vitamina D','Ferro','Grow Vit','Zinco'];
+    const $ = s => document.querySelector(s);
+    const id = () => Math.random().toString(36).slice(2,9);
+
+    function load(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      try{ return raw ? JSON.parse(raw) : []; }catch(e){ return []; }
+    }
+    function save(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+    let entries = load();
+    let expandedEntry = null;
+    let feedChart;
+
+    const tabs = ['dashboard','history','feeding','diapers','vitamins'];
+    tabs.forEach(t => {
+      document.getElementById('tab-' + t).addEventListener('click', () => switchTo(t));
+    });
+
+    function switchTo(view){
+      tabs.forEach(t => document.getElementById('tab-' + t).classList.remove('active'));
+      document.getElementById('tab-' + view).classList.add('active');
+      renderView(view);
+    }
+
+    function renderView(view){
+      const area = $('#view-area');
+      if(view === 'dashboard') area.innerHTML = renderDashboard();
+      if(view === 'history') area.innerHTML = renderHistory();
+      if(view === 'feeding') area.innerHTML = renderFeedingForm();
+      if(view === 'diapers') area.innerHTML = renderDiaperForm();
+      if(view === 'vitamins') area.innerHTML = renderVitamins();
+      attachViewHandlers();
+      renderRecent();
+    }
+
+    function renderDashboard(){
+      const stats = computeStats();
+      return `
+        <div class="card big-card">
+          <h2>Resumo — Vida (últimos 14 dias)</h2>
+          <p class="muted">Médias e gráficos para acompanhar o padrão diário.</p>
+          <div class="row" style="margin-top:12px">
+            <div class="stat">
+              <div class="muted">Médias de mamadas / dia</div>
+              <div style="font-size:20px;font-weight:800">${stats.avgFeedingsPerDay.toFixed(1)}</div>
+            </div>
+            <div class="stat">
+              <div class="muted">Duração média (min)</div>
+              <div style="font-size:20px;font-weight:800">${stats.avgFeedingDuration.toFixed(0)}</div>
+            </div>
+            <div class="stat">
+              <div class="muted">Trocas / dia</div>
+              <div style="font-size:20px;font-weight:800">${stats.avgDiapersPerDay.toFixed(1)}</div>
+            </div>
+          </div>
+          <div style="margin-top:18px">
+            <canvas id="chartFeedings" height="120"></canvas>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px" class="card">
+              <div class="muted">% Cocô (últimos 14 dias)</div>
+              <div style="font-size:20px;font-weight:800;margin-top:8px">${stats.pctPoop}%</div>
+            </div>
+            <div style="flex:1;min-width:200px" class="card">
+              <div class="muted">Vitaminas tomadas (7 dias)</div>
+              <div style="font-size:20px;font-weight:800;margin-top:8px">${stats.vitPercent}%</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistory(){
+      const today = new Date().toISOString().slice(0,10);
+      return `
+        <div class="card big-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <h2>Histórico</h2>
+            <div>
+              <label>Escolher dia</label>
+              <input type="date" id="history-date" value="${today}" onchange="renderHistoryList(this.value)" />
+            </div>
+          </div>
+          <div id="history-list" style="margin-top:12px"></div>
+        </div>
+      `;
+    }
+
+    function renderFeedingForm(){
+      const t = new Date().toISOString().slice(0,16);
+      return `
+        <div class="card big-card">
+          <h2>Registrar Amamentação</h2>
+          <form id="form-feeding" onsubmit="handleFeeding(event)">
+            <div class="grid">
+              <div>
+                <label>Horário (término)</label>
+                <input type="datetime-local" name="ts" value="${t}" required />
+              </div>
+              <div>
+                <label>Duração (minutos)</label>
+                <input type="number" name="duration" value="20" min="1" required />
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <label>Observação (opcional)</label>
+              <textarea name="note" placeholder="Ex: mama no peito direito, bebê agitado, etc."></textarea>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn">Salvar</button>
+              <button type="button" class="btn ghost" onclick="clearForm('form-feeding')">Limpar</button>
+            </div>
+          </form>
+          <hr style="margin:14px 0;border:none;border-top:1px dashed #f0f0f0" />
+          <h3>Registros de Hoje</h3>
+          <div id="today-feedings" style="margin-top:12px"></div>
+        </div>
+      `;
+    }
+
+    function renderDiaperForm(){
+      const t = new Date().toISOString().slice(0,16);
+      return `
+        <div class="card big-card">
+          <h2>Registrar Troca de Fralda</h2>
+          <form id="form-diaper" onsubmit="handleDiaper(event)">
+            <div class="grid">
+              <div>
+                <label>Horário</label>
+                <input type="datetime-local" name="ts" value="${t}" required />
+              </div>
+              <div>
+                <label>Tipo</label>
+                <select name="diaperType" required>
+                  <option value="pee">Xixi</option>
+                  <option value="poop">Cocô</option>
+                  <option value="both">Ambos</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <label>Observação (opcional)</label>
+              <textarea name="note" placeholder="Ex: muito molhada, cocô líquido, etc."></textarea>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn">Salvar</button>
+              <button type="button" class="btn ghost" onclick="clearForm('form-diaper')">Limpar</button>
+            </div>
+          </form>
+          <hr style="margin:14px 0;border:none;border-top:1px dashed #f0f0f0" />
+          <h3>Registros de Hoje</h3>
+          <div id="today-diapers" style="margin-top:12px"></div>
+        </div>
+      `;
+    }
+
+    function renderVitamins(){
+      const today = new Date().toISOString().slice(0,10);
+      return `
+        <div class="card big-card">
+          <h2>Vitaminas & Simeticona</h2>
+          <p class="muted">Registre quando der cada vitamina. Simeticona pode ter até 4 horários separados.</p>
+          <form id="form-vitamin" onsubmit="handleVitamin(event)" style="margin-top:12px">
+            <label>Vitamina</label>
+            <select name="vitName" required>
+              ${VITAMINS.map(v => `<option value="${v}">${v}</option>`).join('')}
+            </select>
+            <div style="margin-top:8px">
+              <label>Horário</label>
+              <input type="datetime-local" name="ts" value="${today}T12:00" required />
+            </div>
+            <div style="margin-top:8px">
+              <label>Observação (opcional)</label>
+              <textarea name="note" placeholder="Ex: aceitou bem, cuspiu um pouco, etc."></textarea>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn">Salvar</button>
+              <button type="button" class="btn ghost" onclick="clearForm('form-vitamin')">Limpar</button>
+            </div>
+          </form>
+          <hr style="margin:14px 0;border:none;border-top:1px dashed #f0f0f0" />
+          <h4>Registrar Simeticona</h4>
+          <form id="form-simethicone" onsubmit="handleSimethicone(event)" style="margin-top:12px">
+            <label>Horário</label>
+            <input type="datetime-local" name="ts" value="${today}T08:00" required />
+            <div style="margin-top:8px">
+              <label>Observação (opcional)</label>
+              <textarea name="note" placeholder="Ex: antes da mamada, após cólica, etc."></textarea>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button type="submit" class="btn">Salvar</button>
+              <button type="button" class="btn ghost" onclick="clearForm('form-simethicone')">Limpar</button>
+            </div>
+          </form>
+          <hr style="margin:14px 0;border:none;border-top:1px dashed #f0f0f0" />
+          <h3>Registros de Hoje</h3>
+          <div id="today-vitamins" style="margin-top:12px"></div>
+        </div>
+      `;
+    }
+
+    function attachViewHandlers(){
+      if($('#chartFeedings')) renderCharts();
+      if($('#history-list')) renderHistoryList($('#history-date').value);
+      if($('#today-feedings')) renderTodayEntries('feeding');
+      if($('#today-diapers')) renderTodayEntries('diaper');
+      if($('#today-vitamins')) renderTodayEntries('vitamin');
+    }
+
+    function handleFeeding(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const ts = fd.get('ts');
+      const dur = Number(fd.get('duration')) || 0;
+      const note = fd.get('note') || '';
+      entries.push({id:id(), type:'feeding', ts:new Date(ts).toISOString(), meta:{duration:dur, note}});
+      save(entries);
+      renderRecent();
+      renderView('feeding');
+    }
+
+    function handleDiaper(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const ts = fd.get('ts');
+      const diaperType = fd.get('diaperType');
+      const note = fd.get('note') || '';
+      entries.push({id:id(), type:'diaper', ts:new Date(ts).toISOString(), meta:{diaperType, note}});
+      save(entries);
+      renderRecent();
+      renderView('diapers');
+    }
+
+    function handleVitamin(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const ts = fd.get('ts');
+      const name = fd.get('vitName');
+      const note = fd.get('note') || '';
+      entries.push({id:id(), type:'vitamin', ts:new Date(ts).toISOString(), meta:{name, note}});
+      save(entries);
+      renderRecent();
+      renderView('vitamins');
+    }
+
+    function handleSimethicone(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const ts = fd.get('ts');
+      const note = fd.get('note') || '';
+      entries.push({id:id(), type:'simethicone', ts:new Date(ts).toISOString(), meta:{note}});
+      save(entries);
+      renderRecent();
+      renderView('vitamins');
+    }
+
+    function handleQuickFeeding(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const dur = Number(fd.get('duration'));
+      const t = new Date().toISOString();
+      entries.push({id:id(), type:'feeding', ts:t, meta:{duration:dur, note:'Registro rápido'}});
+      save(entries);
+      renderRecent();
+      closeQuickModal();
+      if($('#today-feedings')) renderTodayEntries('feeding');
+    }
+
+    function deleteEntry(entryId){
+      if(confirm('Tem certeza que deseja excluir este registro?')){
+        entries = entries.filter(e => e.id !== entryId);
+        save(entries);
+        renderRecent();
+        renderView(getCurrentView());
+      }
+    }
+
+    function getCurrentView(){
+      const activeTab = document.querySelector('nav button.active');
+      return activeTab ? activeTab.id.replace('tab-','') : 'dashboard';
+    }
+
+    function toggleEntry(entryId){
+      expandedEntry = expandedEntry === entryId ? null : entryId;
+      renderRecent();
+      const view = getCurrentView();
+      if(view === 'feeding') renderTodayEntries('feeding');
+      if(view === 'diapers') renderTodayEntries('diaper');
+      if(view === 'vitamins') renderTodayEntries('vitamin');
+      if(view === 'history') renderHistoryList($('#history-date').value);
+    }
+
+    function renderEntryCard(e, showDate = false){
+      const t = new Date(e.ts);
+      const time = showDate ? t.toLocaleString('pt-BR') : t.toLocaleTimeString('pt-BR');
+      const isExpanded = expandedEntry === e.id;
+      const hasNote = e.meta.note && e.meta.note.trim() !== '';
+      
+      let content = '';
+      if(e.type === 'feeding'){
+        content = `
+          <div style="flex:1">
+            <strong>Amamentação</strong>
+            <div class="muted">${time}</div>
+          </div>
+          <div><strong>${e.meta.duration} min</strong></div>
+        `;
+      } else if(e.type === 'diaper'){
+        const typeLabel = {pee:'Xixi', poop:'Cocô', both:'Ambos'}[e.meta.diaperType] || e.meta.diaperType;
+        content = `
+          <div style="flex:1">
+            <strong>Fralda</strong>
+            <div class="muted">${time}</div>
+          </div>
+          <div><strong>${typeLabel}</strong></div>
+        `;
+      } else if(e.type === 'vitamin'){
+        content = `
+          <div style="flex:1">
+            <strong>Vitamina - ${e.meta.name}</strong>
+            <div class="muted">${time}</div>
+          </div>
+        `;
+      } else if(e.type === 'simethicone'){
+        content = `
+          <div style="flex:1">
+            <strong>Simeticona</strong>
+            <div class="muted">${time}</div>
+          </div>
+        `;
+      }
+
+      let expandedContent = '';
+      if(isExpanded){
+        expandedContent = `
+          ${hasNote ? `<div class="entry-note"><strong>Observação:</strong><br>${e.meta.note}</div>` : '<div class="muted" style="margin-top:8px">Sem observações</div>'}
+          <div class="entry-actions">
+            <button class="btn small danger" onclick="event.stopPropagation();deleteEntry('${e.id}')">🗑️ Excluir</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="entry ${isExpanded ? 'expanded' : ''}" onclick="toggleEntry('${e.id}')">
+          <div class="entry-main">${content}</div>
+          ${expandedContent}
+        </div>
+      `;
+    }
+
+    function renderTodayEntries(type){
+      const today = new Date().toISOString().slice(0,10);
+      const todayEntries = entries
+        .filter(e => {
+          const entryDate = new Date(e.ts).toISOString().slice(0,10);
+          if(type === 'vitamin') return (e.type === 'vitamin' || e.type === 'simethicone') && entryDate === today;
+          return e.type === type && entryDate === today;
+        })
+        .sort((a,b) => new Date(b.ts) - new Date(a.ts));
+
+      const containerId = type === 'vitamin' ? 'today-vitamins' : (type === 'feeding' ? 'today-feedings' : 'today-diapers');
+      const el = $(`#${containerId}`);
+      if(!el) return;
+
+      if(todayEntries.length === 0){
+        el.innerHTML = '<p class="muted">Nenhum registro hoje.</p>';
+        return;
+      }
+
+      el.innerHTML = todayEntries.map(e => renderEntryCard(e)).join('');
+    }
+
+    function quickFeeding(){
+      $('#quick-modal').classList.add('show');
+    }
+
+    function quickDiaper(){
+      const t = new Date().toISOString();
+      entries.push({id:id(), type:'diaper', ts:t, meta:{diaperType:'pee', note:'Registro rápido'}});
+      save(entries);
+      renderRecent();
+      if($('#today-diapers')) renderTodayEntries('diaper');
+    }
+
+    function closeQuickModal(){
+      $('#quick-modal').classList.remove('show');
+    }
+
+    function renderRecent(){
+      const el = $('#recent');
+      if(!el) return;
+      const last = [...entries].sort((a,b) => new Date(b.ts) - new Date(a.ts)).slice(0,8);
+      if(last.length === 0){
+        el.innerHTML = '<p class="muted">Nenhum registro ainda.</p>';
+        return;
+      }
+      el.innerHTML = last.map(e => renderEntryCard(e, true)).join('');
+    }
+
+    function renderHistoryList(dateStr){
+      const list = $('#history-list');
+      if(!list) return;
+      const start = new Date(dateStr + 'T00:00:00');
+      const end = new Date(dateStr + 'T23:59:59');
+      const dayEntries = entries
+        .filter(e => {const t = new Date(e.ts); return t >= start && t <= end;})
+        .sort((a,b) => new Date(a.ts) - new Date(b.ts));
+      
+      if(dayEntries.length === 0){
+        list.innerHTML = '<p class="muted">Nenhum registro nesse dia.</p>';
+        return;
+      }
+      
+      list.innerHTML = dayEntries.map(e => renderEntryCard(e)).join('');
+    }
+
+    function renderCharts(){
+      const last14 = getDaysArray(14);
+      const feedCounts = last14.map(d => entries.filter(e => e.type === 'feeding' && isSameDay(e.ts, d)).length);
+      const ctx = $('#chartFeedings').getContext('2d');
+      if(feedChart) feedChart.destroy();
+      feedChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: last14.map(d => d.slice(5)),
+          datasets: [{
+            label: 'Mamadas por dia',
+            data: feedCounts,
+            fill: true,
+            tension: 0.4,
+            borderColor: '#ff7b9c',
+            backgroundColor: 'rgba(255, 123, 156, 0.1)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 }
+            }
+          }
+        }
+      });
+    }
+
+    function computeStats(){
+      const last14dates = getDaysArray(14);
+      const feedings = entries.filter(e => e.type === 'feeding' && last14dates.some(d => isSameDay(e.ts, d)));
+      const diapers = entries.filter(e => e.type === 'diaper' && last14dates.some(d => isSameDay(e.ts, d)));
+      const vitamins = entries.filter(e => e.type === 'vitamin' && last14dates.some(d => isSameDay(e.ts, d)));
+
+      const avgFeedingsPerDay = feedings.length / 14 || 0;
+      const avgFeedingDuration = feedings.reduce((s, e) => s + (e.meta.duration || 0), 0) / (feedings.length || 1);
+      const avgDiapersPerDay = diapers.length / 14 || 0;
+      const poopCount = diapers.filter(d => d.meta.diaperType === 'poop' || d.meta.diaperType === 'both').length;
+      const pctPoop = Math.round((poopCount / (diapers.length || 1)) * 100);
+
+      const last7 = getDaysArray(7);
+      const daysWithVit = last7.filter(d => vitamins.some(v => isSameDay(v.ts, d))).length;
+      const vitPercent = Math.round((daysWithVit / 7) * 100);
+
+      return { avgFeedingsPerDay, avgFeedingDuration, avgDiapersPerDay, pctPoop, vitPercent };
+    }
+
+    function getDaysArray(n){
+      const arr = [];
+      for(let i = n - 1; i >= 0; i--){
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        arr.push(d.toISOString().slice(0, 10));
+      }
+      return arr;
+    }
+
+    function isSameDay(ts, dateStr){
+      return new Date(ts).toISOString().slice(0, 10) === dateStr;
+    }
+
+    function clearForm(formId){
+      const f = $(`#${formId}`);
+      if(f) f.reset();
+    }
+
+    function exportData(){
+      const a = document.createElement('a');
+      const blob = new Blob([JSON.stringify(entries, null, 2)], {type: 'application/json'});
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vida-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+    }
+
+    function importData(){
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json';
+      input.onchange = e => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try{
+            const d = JSON.parse(reader.result);
+            if(Array.isArray(d)){
+              entries = d;
+              save(entries);
+              alert('Importação concluída.');
+              renderRecent();
+              renderView('dashboard');
+            } else {
+              alert('Arquivo inválido');
+            }
+          } catch(err){
+            alert('Erro ao importar: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    renderView('dashboard');
+    renderRecent();
+  </script>
+</body>
+</html>
